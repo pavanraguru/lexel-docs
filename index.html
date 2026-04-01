@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lexel Help Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --nav-w: 230px; --sub-w: 220px; --top-h: 56px;
+    --bg: #f7f6f3; --surface: #ffffff; --surface2: #f2f1ee;
+    --border: #e4e2dc; --border-strong: #ccc9c0;
+    --text: #1a1917; --text-2: #5a5752; --text-3: #9a9790;
+    --accent: #1a6b4a; --accent-bg: #edf6f1; --accent-light: #b8deca;
+    --code-bg: #1e1d1b; --code-text: #d4cfbe;
+    --tag-bg: #e8f4ed; --tag-text: #1a6b4a;
+    --warn-bg: #fef9ec; --warn-border: #f5d87a;
+    --info-bg: #eef4fb; --info-border: #93c0e8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); font-family: 'DM Sans', sans-serif; color: var(--text); font-size: 15px; }
+
+  /* TOP BAR */
+  .topbar { position: fixed; top: 0; left: 0; right: 0; height: var(--top-h); background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; z-index: 100; padding: 0 20px 0 0; }
+  .logo-zone { width: var(--nav-w); flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 20px; border-right: 1px solid var(--border); height: 100%; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); display: flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', serif; color: #fff; font-size: 16px; font-style: italic; }
+  .logo-name { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo-docs { font-size: 10px; background: var(--tag-bg); color: var(--tag-text); padding: 2px 7px; border-radius: 4px; font-weight: 600; margin-left: 2px; }
+  .topbar-nav { display: flex; align-items: center; gap: 2px; margin-left: 20px; }
+  .topbar-nav a { font-size: 13.5px; color: var(--text-2); padding: 6px 12px; border-radius: 6px; text-decoration: none; transition: all 0.15s; }
+  .topbar-nav a:hover { background: var(--surface2); color: var(--text); }
+  .topbar-nav a.active { color: var(--accent); background: var(--accent-bg); font-weight: 500; }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .search-bar { display: flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; cursor: pointer; width: 220px; transition: all 0.2s; }
+  .search-bar:hover { border-color: var(--border-strong); background: var(--surface); }
+  .search-bar svg { width: 14px; height: 14px; color: var(--text-3); flex-shrink: 0; }
+  .search-bar span { font-size: 13px; color: var(--text-3); flex: 1; }
+  .search-bar kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-3); background: var(--border); border-radius: 4px; padding: 2px 5px; border: 1px solid var(--border-strong); }
+  .topbar-btn { font-size: 13px; font-weight: 500; padding: 7px 14px; border-radius: 7px; background: var(--accent); color: #fff; border: none; cursor: pointer; text-decoration: none; transition: all 0.15s; }
+  .topbar-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* LAYOUT */
+  .layout { display: flex; height: 100vh; padding-top: var(--top-h); }
+
+  /* LEFT NAV */
+  .left-nav { width: var(--nav-w); flex-shrink: 0; height: calc(100vh - var(--top-h)); overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border); padding: 16px 10px; }
+  .left-nav::-webkit-scrollbar { width: 4px; }
+  .left-nav::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .nav-section-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); padding: 6px 10px 4px; margin-top: 8px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 7px; cursor: pointer; font-size: 13.5px; color: var(--text-2); transition: all 0.15s; font-weight: 400; border: none; background: none; width: 100%; text-align: left; position: relative; user-select: none; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--accent-bg); color: var(--accent); font-weight: 500; }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 3px; height: 18px; background: var(--accent); border-radius: 0 2px 2px 0; }
+  .nav-item .icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.6; }
+  .nav-item.active .icon { opacity: 1; }
+  .nav-item .chevron { margin-left: auto; width: 14px; height: 14px; color: var(--text-3); transition: transform 0.2s; }
+  .nav-item.active .chevron { transform: rotate(90deg); color: var(--accent); }
+  .nav-divider { height: 1px; background: var(--border); margin: 8px 10px; }
+
+  /* SUB PANE */
+  .sub-pane { width: var(--sub-w); flex-shrink: 0; height: calc(100vh - var(--top-h)); overflow-y: auto; background: var(--bg); border-right: 1px solid var(--border); padding: 16px 10px; }
+  .sub-pane::-webkit-scrollbar { width: 4px; }
+  .sub-pane::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .sub-section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); padding: 4px 10px 10px; }
+  .sub-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; color: var(--text-2); transition: all 0.15s; border: none; background: none; width: 100%; text-align: left; user-select: none; }
+  .sub-item:hover { background: var(--surface); color: var(--text); }
+  .sub-item.active { background: var(--surface); color: var(--accent); font-weight: 500; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  .sub-item .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border-strong); flex-shrink: 0; }
+  .sub-item.active .dot { background: var(--accent); }
+  .sub-item .badge { margin-left: auto; font-size: 10px; background: var(--tag-bg); color: var(--tag-text); padding: 2px 6px; border-radius: 4px; font-weight: 500; }
+  .sub-group-label { font-size: 11px; color: var(--text-3); padding: 12px 10px 4px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* CONTENT */
+  .content-wrap { flex: 1; min-width: 0; display: flex; height: calc(100vh - var(--top-h)); overflow: hidden; }
+  .content-main { flex: 1; min-width: 0; overflow-y: auto; padding: 40px 48px 80px; }
+  .content-main::-webkit-scrollbar { width: 6px; }
+  .content-main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .content-main::-webkit-scrollbar-track { background: transparent; }
+
+  /* RIGHT TOC */
+  .right-toc { width: 200px; flex-shrink: 0; padding: 40px 20px 40px 0; overflow-y: auto; height: 100%; }
+  .right-toc-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); margin-bottom: 10px; }
+  .toc-item { font-size: 12.5px; color: var(--text-3); padding: 4px 0 4px 10px; border-left: 2px solid var(--border); cursor: pointer; transition: all 0.15s; display: block; text-decoration: none; line-height: 1.4; }
+  .toc-item:hover { color: var(--text); border-color: var(--border-strong); }
+  .toc-item.active { color: var(--accent); border-color: var(--accent); font-weight: 500; }
+
+  /* BREADCRUMB */
+  .breadcrumb { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-3); margin-bottom: 24px; }
+  .breadcrumb a { color: var(--text-3); text-decoration: none; transition: color 0.15s; }
+  .breadcrumb a:hover { color: var(--accent); }
+  .breadcrumb .sep { opacity: 0.4; }
+  .content-badge { display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; background: var(--tag-bg); color: var(--tag-text); padding: 3px 9px; border-radius: 5px; margin-bottom: 14px; }
+
+  /* MARKDOWN BODY STYLES */
+  .md-body { max-width: 700px; animation: fadeIn 0.22s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+  .md-body h1 { font-family: 'Instrument Serif', serif; font-size: 36px; font-weight: 400; line-height: 1.15; color: var(--text); margin-bottom: 16px; letter-spacing: -0.5px; }
+  .md-body .doc-lead { font-size: 16px; color: var(--text-2); line-height: 1.7; margin-bottom: 32px; padding-bottom: 28px; border-bottom: 1px solid var(--border); }
+  .md-body h2 { font-family: 'Instrument Serif', serif; font-size: 24px; font-weight: 400; color: var(--text); margin: 40px 0 14px; letter-spacing: -0.2px; scroll-margin-top: 24px; }
+  .md-body h3 { font-size: 15px; font-weight: 600; color: var(--text); margin: 24px 0 10px; scroll-margin-top: 24px; }
+  .md-body h4 { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 18px 0 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .md-body p { font-size: 15px; color: var(--text-2); line-height: 1.75; margin-bottom: 16px; }
+  .md-body p a, .md-body li a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .md-body ul, .md-body ol { padding-left: 22px; margin-bottom: 16px; }
+  .md-body li { font-size: 15px; color: var(--text-2); line-height: 1.75; margin-bottom: 6px; }
+  .md-body ul li::marker { color: var(--accent); }
+  .md-body ol li::marker { color: var(--accent); font-weight: 600; }
+  .md-body strong { font-weight: 600; color: var(--text); }
+  .md-body em { font-style: italic; }
+  .md-body hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+
+  /* Inline code */
+  .md-body code { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; background: var(--surface2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; color: var(--accent); }
+
+  /* Fenced code block */
+  .md-body pre { margin: 20px 0; border-radius: 10px; overflow: hidden; background: var(--code-bg); }
+  .md-body pre code { display: block; padding: 20px 24px; font-size: 13px; color: var(--code-text); line-height: 1.7; background: none; border: none; border-radius: 0; overflow-x: auto; white-space: pre; }
+  .code-header { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; background: #161614; border-bottom: 1px solid #2a2926; }
+  .code-lang-tag { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #5a5752; text-transform: uppercase; letter-spacing: 0.5px; }
+  .code-copy-btn { font-family: 'DM Sans', sans-serif; font-size: 11px; background: #2e2d2b; border: 1px solid #3e3d3b; color: #8a8780; padding: 3px 9px; border-radius: 4px; cursor: pointer; transition: all 0.15s; }
+  .code-copy-btn:hover { background: #3e3d3b; color: #c4c0b4; }
+
+  /* Blockquotes → callouts */
+  .md-body blockquote { border-left: none; margin: 20px 0; padding: 14px 18px; border-radius: 8px; background: var(--info-bg); border: 1px solid var(--info-border); }
+  .md-body blockquote p { color: #1a4a7a; margin-bottom: 0; font-size: 14px; line-height: 1.65; }
+  .md-body blockquote.bq-warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .md-body blockquote.bq-warn p { color: #7a5a00; }
+  .md-body blockquote.bq-tip { background: var(--accent-bg); border-color: var(--accent-light); }
+  .md-body blockquote.bq-tip p { color: var(--accent); }
+
+  /* Tables */
+  .md-body table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+  .md-body th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-3); border-bottom: 2px solid var(--border); background: var(--surface2); }
+  .md-body td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text-2); line-height: 1.55; }
+  .md-body tr:hover td { background: var(--surface2); }
+
+  /* Prev / Next nav */
+  .doc-nav { display: flex; gap: 16px; margin-top: 48px; max-width: 700px; }
+  .doc-nav-btn { flex: 1; padding: 16px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); text-decoration: none; transition: all 0.15s; display: block; color: var(--text); }
+  .doc-nav-btn:hover { border-color: var(--accent); background: var(--accent-bg); }
+  .doc-nav-btn .nav-dir { font-size: 11px; color: var(--text-3); margin-bottom: 4px; font-weight: 500; }
+  .doc-nav-btn .nav-title { font-size: 14px; font-weight: 500; color: var(--accent); }
+  .doc-nav-btn.prev .nav-dir::before { content: '← '; }
+  .doc-nav-btn.next { text-align: right; }
+  .doc-nav-btn.next .nav-dir::after { content: ' →'; }
+
+  /* Feedback */
+  .feedback-strip { display: flex; align-items: center; gap: 12px; margin-top: 36px; padding: 14px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); max-width: 700px; }
+  .feedback-strip span { font-size: 13.5px; color: var(--text-2); }
+  .fb-btn { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: var(--text-2); font-size: 13px; cursor: pointer; transition: all 0.15s; font-family: 'DM Sans', sans-serif; }
+  .fb-btn:hover { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  /* SEARCH OVERLAY */
+  .search-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(20,18,14,0.5); backdrop-filter: blur(4px); display: none; align-items: flex-start; justify-content: center; padding-top: 80px; }
+  .search-overlay.open { display: flex; animation: overlayIn 0.15s ease; }
+  @keyframes overlayIn { from { opacity: 0; } to { opacity: 1; } }
+  .search-modal { width: 560px; background: var(--surface); border-radius: 14px; box-shadow: 0 8px 60px rgba(0,0,0,0.2); overflow: hidden; border: 1px solid var(--border); animation: modalIn 0.18s ease; }
+  @keyframes modalIn { from { opacity: 0; transform: translateY(-12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .search-input-wrap { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .search-input-wrap svg { width: 18px; height: 18px; color: var(--text-3); flex-shrink: 0; }
+  #search-input { flex: 1; border: none; outline: none; font-size: 16px; color: var(--text); font-family: 'DM Sans', sans-serif; background: transparent; }
+  #search-input::placeholder { color: var(--text-3); }
+  .search-esc { font-size: 11px; color: var(--text-3); background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; padding: 3px 7px; font-family: 'JetBrains Mono', monospace; }
+  .search-results { max-height: 380px; overflow-y: auto; padding: 8px; }
+  .search-results::-webkit-scrollbar { width: 4px; }
+  .search-results::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  .search-group-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-3); padding: 6px 10px 4px; }
+  .search-result { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-radius: 8px; cursor: pointer; transition: all 0.1s; margin-bottom: 2px; }
+  .search-result:hover { background: var(--accent-bg); }
+  .search-result-icon { width: 32px; height: 32px; border-radius: 7px; background: var(--surface2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 14px; }
+  .search-result-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+  .search-result-crumb { font-size: 12px; color: var(--text-3); }
+  .search-result-snippet { font-size: 12.5px; color: var(--text-2); line-height: 1.5; margin-top: 3px; }
+  .search-result-snippet mark { background: none; color: var(--accent); font-weight: 600; }
+  .search-footer { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface2); }
+  .search-hint { display: flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-3); }
+  .search-hint kbd { font-family: 'JetBrains Mono', monospace; font-size: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 3px; padding: 2px 5px; }
+  .search-empty { padding: 32px 20px; text-align: center; color: var(--text-3); }
+  .search-empty p { font-size: 14px; margin-top: 8px; }
+
+  /* MD EDITOR PANEL */
+  .md-fab { position: fixed; bottom: 24px; right: 24px; z-index: 150; display: flex; align-items: center; gap: 7px; padding: 9px 16px; background: var(--code-bg); color: var(--code-text); border: 1px solid #2e2d2b; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; transition: all 0.15s; box-shadow: 0 4px 20px rgba(0,0,0,0.3); }
+  .md-fab:hover { background: #2a2926; transform: translateY(-1px); }
+  .md-fab .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+  .md-panel { position: fixed; bottom: 0; left: 0; right: 0; height: 46vh; background: var(--code-bg); border-top: 2px solid #2e2d2b; display: none; flex-direction: column; z-index: 140; }
+  .md-panel.open { display: flex; animation: slideUp 0.2s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .md-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 18px; border-bottom: 1px solid #2e2d2b; flex-shrink: 0; }
+  .md-panel-info { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #5a5752; display: flex; align-items: center; gap: 10px; }
+  .md-panel-info .file { color: #8a8780; }
+  .md-panel-actions { display: flex; gap: 8px; align-items: center; }
+  .md-btn { font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 5px 12px; border-radius: 6px; cursor: pointer; border: 1px solid #3e3d3b; background: #2e2d2b; color: #8a8780; transition: all 0.15s; }
+  .md-btn:hover { color: var(--code-text); background: #3e3d3b; }
+  .md-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+  .md-btn.primary:hover { opacity: 0.9; }
+  #md-textarea { flex: 1; background: var(--code-bg); color: var(--code-text); border: none; outline: none; resize: none; padding: 20px 28px; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.7; tab-size: 2; }
+  #md-textarea::placeholder { color: #3a3836; }
+  .md-hint { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #3a3836; padding: 6px 28px; border-top: 1px solid #2a2926; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- SEARCH OVERLAY -->
+<div class="search-overlay" id="searchOverlay" onclick="if(event.target===this)closeSearch()">
+  <div class="search-modal">
+    <div class="search-input-wrap">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13.5 13.5l3.5 3.5" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Search Lexel docs…" oninput="filterSearch(this.value)" autocomplete="off">
+      <span class="search-esc">ESC</span>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+    <div class="search-footer">
+      <span class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+      <span class="search-hint"><kbd>⏎</kbd> open</span>
+      <span class="search-hint"><kbd>ESC</kbd> close</span>
+    </div>
+  </div>
+</div>
+
+<!-- MARKDOWN EDITOR -->
+<button class="md-fab" onclick="toggleMd()"><span class="dot"></span> Edit Markdown</button>
+<div class="md-panel" id="mdPanel">
+  <div class="md-panel-header">
+    <div class="md-panel-info">
+      <span>📝 markdown source</span>
+      <span class="file" id="mdFileName">user-management/roles.md</span>
+    </div>
+    <div class="md-panel-actions">
+      <button class="md-btn primary" onclick="renderFromEditor()">▶ Render</button>
+      <button class="md-btn" onclick="toggleMd()">✕ Close</button>
+    </div>
+  </div>
+  <textarea id="md-textarea" spellcheck="false" placeholder="Write Markdown here, then click Render…"></textarea>
+  <div class="md-hint"># h1 &nbsp;## h2 &nbsp;**bold** &nbsp;`code` &nbsp;```lang…``` &nbsp;&gt; info callout &nbsp;&gt; [!warn] warning &nbsp;&gt; [!tip] tip &nbsp;| table | cells |</div>
+</div>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="logo-zone">
+    <div class="logo-mark">L</div>
+    <div class="logo-name">Lexel</div>
+    <span class="logo-docs">Docs</span>
+  </div>
+  <nav class="topbar-nav">
+    <a href="#" class="active">Help Center</a>
+    <a href="#">Guides</a>
+    <a href="#">API Reference</a>
+    <a href="#">Changelog</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="search-bar" onclick="openSearch()">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13.5 13.5l3.5 3.5" stroke-linecap="round"/></svg>
+      <span>Search docs…</span><kbd>⌘K</kbd>
+    </div>
+    <a href="#" class="topbar-btn">Open Lexel →</a>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+  <nav class="left-nav">
+    <div class="nav-section-label">Getting started</div>
+    <button class="nav-item" onclick="nav(this,'getting-started','overview')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h12v1H2zM2 7h8v1H2zM2 11h10v1H2z"/></svg>Overview
+    </button>
+    <button class="nav-item" onclick="nav(this,'getting-started','quickstart')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><polygon points="3,2 13,8 3,14"/></svg>Quickstart
+    </button>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Core features</div>
+    <button class="nav-item active" id="navUsers" onclick="nav(this,'user-management','roles')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-3.3 2.2-5 5-5h2c2.8 0 5 1.7 5 5H1z"/></svg>User management
+      <svg class="chevron" viewBox="0 0 16 16" fill="currentColor"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="nav-item" onclick="nav(this,'integrations','overview')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="4" width="6" height="8" rx="1"/><rect x="9" y="4" width="6" height="8" rx="1"/><path d="M7 8h2"/></svg>Integrations
+      <svg class="chevron" viewBox="0 0 16 16" fill="currentColor"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="nav-item" onclick="nav(this,'reports','overview')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 12h2V8H2zM6 12h2V4H6zM10 12h2V6h-2z"/></svg>Reports &amp; Analytics
+      <svg class="chevron" viewBox="0 0 16 16" fill="currentColor"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="nav-item" onclick="nav(this,'workflows','overview')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><circle cx="3" cy="8" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="13" cy="12" r="2"/><path d="M5 8h2l3-4M7 8h1l3 4"/></svg>Workflows
+      <svg class="chevron" viewBox="0 0 16 16" fill="currentColor"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Configuration</div>
+    <button class="nav-item" onclick="nav(this,'settings','overview')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41"/></svg>Settings
+    </button>
+    <button class="nav-item" onclick="nav(this,'billing','overview')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="3" width="14" height="10" rx="2"/><path d="M1 7h14"/></svg>Billing &amp; Plans
+    </button>
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">Developer</div>
+    <button class="nav-item" onclick="nav(this,'api','overview')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><path d="M5 4L1 8l4 4M11 4l4 4-4 4M9 2l-2 12"/></svg>API Reference
+    </button>
+    <button class="nav-item" onclick="nav(this,'webhooks','overview')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1v6M11 4l-3 3-3-3M3 11h10"/></svg>Webhooks
+    </button>
+    <div class="nav-divider"></div>
+    <button class="nav-item" onclick="nav(this,'troubleshooting','overview')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7"/><path d="M8 5v3M8 11v1"/></svg>Troubleshooting
+    </button>
+    <button class="nav-item" onclick="nav(this,'release-notes','overview')">
+      <svg class="icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 4h12v8H2zM5 2h6"/></svg>Release notes
+    </button>
+  </nav>
+
+  <div class="sub-pane" id="subPane"></div>
+
+  <div class="content-wrap">
+    <main class="content-main" id="contentMain"></main>
+    <aside class="right-toc" id="rightToc"></aside>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<script>
+// ── NAV DATA ──
+const NAV = {
+  'user-management': { label:'User management', icon:'👤', groups:[
+    { label:null, items:[{id:'overview',title:'Overview'},{id:'invite-users',title:'Invite users',badge:'Popular'}]},
+    { label:'Permissions', items:[{id:'roles',title:'Roles & permissions'},{id:'custom-roles',title:'Custom roles'}]},
+    { label:'Authentication', items:[{id:'sso',title:'SSO / SAML',badge:'Pro'},{id:'mfa',title:'MFA setup'},{id:'audit-logs',title:'Audit logs'}]},
+    { label:'Management', items:[{id:'deactivate',title:'Deactivate users'},{id:'export',title:'Export user data'}]},
+  ]},
+  'integrations': { label:'Integrations', icon:'🔌', groups:[
+    { label:null, items:[{id:'overview',title:'Overview'}]},
+    { label:'Popular', items:[{id:'slack',title:'Slack',badge:'Popular'},{id:'salesforce',title:'Salesforce'},{id:'jira',title:'Jira'},{id:'zapier',title:'Zapier'}]},
+  ]},
+  'reports': { label:'Reports & Analytics', icon:'📊', groups:[{ label:null, items:[{id:'overview',title:'Overview'},{id:'dashboards',title:'Dashboards'},{id:'exports',title:'Exporting reports'}]}]},
+  'workflows': { label:'Workflows', icon:'⚡', groups:[{ label:null, items:[{id:'overview',title:'Overview'},{id:'triggers',title:'Triggers'},{id:'actions',title:'Actions'}]}]},
+  'settings': { label:'Settings', icon:'⚙️', groups:[{ label:null, items:[{id:'overview',title:'Overview'}]}]},
+  'billing': { label:'Billing & Plans', icon:'💳', groups:[{ label:null, items:[{id:'overview',title:'Overview'}]}]},
+  'api': { label:'API Reference', icon:'🔧', groups:[{ label:null, items:[{id:'overview',title:'Overview'},{id:'authentication',title:'Authentication'},{id:'rate-limits',title:'Rate limits'}]}]},
+  'webhooks': { label:'Webhooks', icon:'🔗', groups:[{ label:null, items:[{id:'overview',title:'Overview'}]}]},
+  'troubleshooting': { label:'Troubleshooting', icon:'ℹ️', groups:[{ label:null, items:[{id:'overview',title:'Overview'}]}]},
+  'release-notes': { label:'Release notes', icon:'📋', groups:[{ label:null, items:[{id:'overview',title:'Overview'}]}]},
+  'getting-started': { label:'Getting started', icon:'🚀', groups:[{ label:null, items:[{id:'overview',title:'Overview'},{id:'quickstart',title:'Quickstart'}]}]},
+};
+
+// ── PAGE CONTENT (pure Markdown) ──
+const PAGES = {
+
+'user-management/roles': {
+  section:'User management', title:'Roles & Permissions', badge:'User management',
+  lead:'Lexel uses role-based access control (RBAC) to define what each team member can see and do. Every user in your workspace is assigned at least one role.',
+  toc:['Overview','Built-in roles','Assigning roles','Using the API'],
+  prev:{label:'Invite users'}, next:{label:'Custom roles'},
+  md:`
+## Overview
+
+Roles determine the level of access a user has across the Lexel platform. Roles **cascade** — a user with the \`Admin\` role can do everything an \`Editor\` and \`Viewer\` can do, plus more.
+
+> **Before you start** — Only workspace owners can create and assign roles. If you don't see the Roles tab, contact your workspace administrator.
+
+---
+
+## Built-in roles
+
+Lexel ships with three built-in roles that cover most team configurations. You can also create [custom roles](#) for more granular control.
+
+| Role | Best for | Access level |
+|------|----------|--------------|
+| **Admin** | IT managers, workspace owners | Full access — billing, members, settings |
+| **Editor** | Team leads, power users | Create, edit, delete content; manage workflows |
+| **Viewer** | Stakeholders, clients | Read-only access across all sections |
+
+---
+
+## Assigning roles
+
+Roles can be assigned when inviting a new user, or updated at any time from the **Members** settings page.
+
+1. Navigate to **Settings → Members** from the sidebar. You'll see a full list of your workspace members.
+2. Click on the member's name to open their profile panel on the right.
+3. Use the **Role** dropdown to select \`Admin\`, \`Editor\`, or \`Viewer\`. Changes take effect immediately.
+
+> [!warn] **Downgrading admins** — If you remove Admin access from the last admin in a workspace, you will be locked out of billing and member management. Lexel will warn you before this happens.
+
+---
+
+## Using the API
+
+You can also assign roles programmatically using the Lexel REST API.
+
+\`\`\`javascript
+const response = await lexel.members.updateRole({
+  userId: "usr_01h2xk9m",
+  role: "editor",
+  workspaceId: "ws_4x8zp2"
+});
+
+// Returns: { success: true, user: { role: "editor", updatedAt: "..." } }
+\`\`\`
+
+> [!tip] **Tip** — Role changes via the API are reflected in the audit log within ~10 seconds. Use \`lexel.audit.list()\` to verify.
+
+For the full list of role endpoints, see the [API Reference](#).
+`},
+
+'user-management/invite-users': {
+  section:'User management', title:'Invite Users', badge:'User management',
+  lead:'Add new members to your Lexel workspace by sending them an email invitation. Invitations expire after 7 days.',
+  toc:['Sending invitations','Bulk invitations','Resend & revoke'],
+  prev:{label:'Overview'}, next:{label:'Roles & permissions'},
+  md:`
+## Sending invitations
+
+Go to **Settings → Members → Invite** and enter an email address. You can assign a role before sending.
+
+1. Open **Settings** from the left sidebar.
+2. Click **Members**, then the **Invite** button in the top-right corner.
+3. Enter the recipient's email and choose a role from the dropdown.
+4. Click **Send invitation** — they'll receive a secure link by email.
+
+> Invitations expire after **7 days**. You can resend them from the Members page at any time.
+
+---
+
+## Bulk invitations
+
+You can invite up to **200 users at once** by uploading a CSV file. Each row should follow this format:
+
+\`\`\`csv
+email,role
+alice@company.com,editor
+bob@company.com,viewer
+carol@company.com,admin
+\`\`\`
+
+> [!warn] **Headers required** — Make sure your CSV includes the header row \`email,role\` or the import will fail with a validation error.
+
+---
+
+## Resend & revoke
+
+Pending invitations appear in the **Members → Pending** tab. From there you can:
+
+- **Resend** — sends a fresh email with a new 7-day expiry
+- **Revoke** — cancels the invitation; the link in the email stops working immediately
+- **Change role** — update the assigned role before the user accepts
+
+\`\`\`javascript
+// Resend via API
+await lexel.invitations.resend({ invitationId: "inv_9kxm2p" });
+
+// Revoke via API
+await lexel.invitations.revoke({ invitationId: "inv_9kxm2p" });
+\`\`\`
+
+> [!tip] **SSO workspaces** — If you have SSO enabled, users who sign in via your identity provider are provisioned automatically. You do not need to send invitations for them.
+`},
+
+'user-management/overview': {
+  section:'User management', title:'User Management Overview', badge:'User management',
+  lead:'Everything you need to control who has access to Lexel, what they can do, and how they authenticate.',
+  toc:['Concepts','Key areas','Quick start'],
+  prev:null, next:{label:'Invite users'},
+  md:`
+## Concepts
+
+Lexel organises access around three core primitives:
+
+- **Workspaces** — your team's shared environment. All data lives inside a workspace.
+- **Members** — people with access. Each member has exactly one role per workspace.
+- **Roles** — define what a member can see and do. Roles are cumulative (Admin ⊇ Editor ⊇ Viewer).
+
+---
+
+## Key areas
+
+| Section | What it covers |
+|---------|----------------|
+| [Invite users](#) | Email invitations, bulk CSV import, pending invites |
+| [Roles & permissions](#) | Built-in roles, permission matrix |
+| [Custom roles](#) | Build granular roles — available on Pro plan |
+| [SSO / SAML](#) | Connect Okta, Azure AD, Google Workspace |
+| [MFA setup](#) | Enforce multi-factor authentication workspace-wide |
+| [Audit logs](#) | Full history of member actions, exportable as CSV or JSON |
+| [Deactivate users](#) | Remove access without deleting data |
+
+---
+
+## Quick start
+
+To add your first team member:
+
+1. Go to **Settings → Members**.
+2. Click **Invite** and enter their email address.
+3. Choose a role — start with **Editor** if unsure.
+4. They will receive an invite email and can join immediately.
+
+> [!tip] **Already using SSO?** — Skip invitations entirely. Members who authenticate via your identity provider are provisioned automatically on first login.
+`},
+
+'user-management/sso': {
+  section:'User management', title:'SSO / SAML', badge:'Pro feature',
+  lead:'Connect your identity provider to Lexel so your team can sign in with their existing credentials. Supports Okta, Azure AD, Google Workspace, and any SAML 2.0-compliant IdP.',
+  toc:['Supported providers','Setup steps','Attribute mapping','Testing SSO'],
+  prev:{label:'Custom roles'}, next:{label:'MFA setup'},
+  md:`
+## Supported providers
+
+Lexel supports any **SAML 2.0**-compliant identity provider. Tested configurations include:
+
+- **Okta** — use the Lexel SAML app from the Okta Integration Network
+- **Azure Active Directory** — configure via Enterprise Applications in the Azure portal
+- **Google Workspace** — set up as a custom SAML app in the Admin Console
+- **OneLogin**, **Ping Identity**, **JumpCloud**
+
+> [!tip] **OIDC / OAuth** — Lexel also supports OpenID Connect. Use the OAuth 2.0 endpoints listed in **Settings → Security → SSO**.
+
+---
+
+## Setup steps
+
+1. Navigate to **Settings → Security → SSO**.
+2. Copy the **ACS URL** and **Entity ID** shown on that page.
+3. In your identity provider, create a new SAML application and paste those values.
+4. Download the **IdP metadata XML** from your provider and upload it to Lexel.
+5. Click **Enable SSO**, then test with a non-admin account before enforcing.
+
+\`\`\`
+ACS URL:    https://app.lexel.io/auth/saml/callback
+Entity ID:  https://app.lexel.io/auth/saml/metadata
+\`\`\`
+
+---
+
+## Attribute mapping
+
+Lexel expects these attributes in the SAML assertion:
+
+| SAML Attribute | Lexel Field | Required |
+|----------------|-------------|----------|
+| \`email\` | User email | ✅ Yes |
+| \`firstName\` | Display name (first) | Recommended |
+| \`lastName\` | Display name (last) | Recommended |
+| \`role\` | Lexel role | Optional |
+
+> [!warn] **Default role** — If you do not map a \`role\` attribute, new SSO users default to **Viewer**. Update roles manually in **Settings → Members** after first login.
+
+---
+
+## Testing SSO
+
+Before enabling SSO for your whole team, test it carefully:
+
+1. Keep SSO in **test mode** — only specified users can use SSO; everyone else continues to use passwords.
+2. Open a private/incognito window and attempt SSO login with a non-admin account.
+3. Confirm the user appears in **Members** with the correct role.
+4. Once confirmed, switch to **Enforce SSO** to disable password login for all members.
+
+\`\`\`javascript
+// Check SSO status via API
+const status = await lexel.sso.getStatus({ workspaceId: "ws_4x8zp2" });
+console.log(status.enabled, status.enforced, status.provider);
+// { enabled: true, enforced: false, provider: "okta" }
+\`\`\`
+`},
+
+'getting-started/quickstart': {
+  section:'Getting started', title:'Quickstart', badge:'Getting started',
+  lead:'Get Lexel set up for your team in under 10 minutes.',
+  toc:['Create a workspace','Invite your team','Your first workflow','Next steps'],
+  prev:{label:'Overview'}, next:{label:'User management'},
+  md:`
+## Create a workspace
+
+A workspace is your team's shared home in Lexel. Everything — members, data, workflows — lives inside it.
+
+1. Go to [app.lexel.io](https://app.lexel.io) and sign up with your work email.
+2. When prompted, choose **Create a new workspace**.
+3. Give it a name (e.g. your company name) and pick a subdomain like \`acme.lexel.io\`.
+4. Choose your plan — you can start on **Free** and upgrade later.
+
+> Your workspace subdomain **cannot be changed** after creation. Choose carefully.
+
+---
+
+## Invite your team
+
+Once your workspace is ready, bring your team on board:
+
+1. Click **Settings → Members → Invite**.
+2. Enter email addresses — use commas to separate multiple addresses.
+3. Assign roles: **Editor** for most team members, **Admin** for IT leads.
+4. Click **Send invitations**.
+
+> [!tip] **Large teams** — Use bulk CSV import to invite hundreds of people at once. See [Invite users](#) for the required format.
+
+---
+
+## Your first workflow
+
+Workflows automate repetitive tasks. Here is a simple welcome workflow in YAML:
+
+\`\`\`yaml
+name: New user welcome
+trigger:
+  event: member.joined
+
+actions:
+  - type: send_email
+    template: welcome
+    to: "{{ member.email }}"
+
+  - type: create_task
+    title: "Onboard {{ member.name }}"
+    assignee: admin
+\`\`\`
+
+Paste this into **Workflows → New → Paste YAML** to activate it immediately.
+
+---
+
+## Next steps
+
+| Topic | Description |
+|-------|-------------|
+| [Roles & permissions](#) | Fine-tune who can see and do what |
+| [Integrations](#) | Connect Slack, Salesforce, and Jira |
+| [API Reference](#) | Build on top of Lexel programmatically |
+| [Reports & Analytics](#) | Track usage and team activity |
+`},
+
+'api/overview': {
+  section:'API Reference', title:'API Overview', badge:'Developer',
+  lead:'The Lexel REST API lets you build on top of your workspace — manage users, trigger workflows, pull reports, and more.',
+  toc:['Base URL','Authentication','Making requests','Rate limits'],
+  prev:null, next:{label:'Authentication'},
+  md:`
+## Base URL
+
+All API requests are made to:
+
+\`\`\`
+https://api.lexel.io/v1
+\`\`\`
+
+The API speaks JSON. Every request and response body uses \`application/json\`.
+
+---
+
+## Authentication
+
+Authenticate using an **API key** sent as a Bearer token in the \`Authorization\` header.
+
+\`\`\`bash
+curl https://api.lexel.io/v1/members \\
+  -H "Authorization: Bearer lxk_live_4x8zp2abc123" \\
+  -H "Content-Type: application/json"
+\`\`\`
+
+Generate API keys in **Settings → Developer → API Keys**. Keys are shown once on creation — store them securely.
+
+> [!warn] **Never expose API keys** — Do not commit keys to source control or include them in client-side code. Use environment variables.
+
+---
+
+## Making requests
+
+\`\`\`javascript
+const lexel = new LexelClient({ apiKey: process.env.LEXEL_API_KEY });
+
+// List all members
+const members = await lexel.members.list({ workspaceId: "ws_4x8zp2" });
+
+// Update a member's role
+await lexel.members.updateRole({
+  userId: "usr_01h2xk9m",
+  role: "editor"
+});
+\`\`\`
+
+---
+
+## Rate limits
+
+| Plan | Requests / minute | Requests / day |
+|------|-------------------|----------------|
+| Free | 60 | 5,000 |
+| Pro | 300 | 50,000 |
+| Enterprise | Unlimited | Unlimited |
+
+When you exceed the limit, the API returns \`429 Too Many Requests\` with a \`Retry-After\` header indicating when you can retry.
+
+> [!tip] **Exponential backoff** — Implement retry logic with exponential backoff to handle rate limits gracefully in production workloads.
+`},
+
+};
+
+function defaultPage(sec, pid) {
+  const n = NAV[sec]; const label = n ? n.label : sec;
+  const title = pid.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  return { section:label, title, badge:label, lead:`This article covers **${title}** in ${label}.`, toc:['Overview'], prev:null, next:null,
+    md:`## Coming soon\n\nThis page is under construction. Check back soon!\n` };
+}
+
+// ── STATE ──
+let curSec = 'user-management', curPage = 'roles';
+
+// ── MARKED CONFIG ──
+function setupMarked() {
+  const r = new marked.Renderer();
+
+  r.heading = (text, level) => {
+    const id = text.toLowerCase().replace(/[^\w]+/g,'-');
+    if (level===1) return `<h1 id="${id}">${text}</h1>`;
+    if (level===2) return `<h2 id="${id}">${text}</h2>`;
+    if (level===3) return `<h3 id="${id}">${text}</h3>`;
+    return `<h4 id="${id}">${text}</h4>`;
+  };
+
+  r.code = (code, lang) => {
+    const l = lang || 'text';
+    const esc = code.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return `<div class="code-block-wrap">
+  <div class="code-header">
+    <span class="code-lang-tag">${l}</span>
+    <button class="code-copy-btn" onclick="cpCode(this)">Copy</button>
+  </div>
+  <pre><code class="lang-${l}">${esc}</code></pre>
+</div>`;
+  };
+
+  r.blockquote = (quote) => {
+    if (quote.includes('[!warn]')) return `<blockquote class="bq-warn">⚠️ ${quote.replace('[!warn]','')}</blockquote>`;
+    if (quote.includes('[!tip]'))  return `<blockquote class="bq-tip">💡 ${quote.replace('[!tip]','')}</blockquote>`;
+    return `<blockquote>ℹ️ ${quote}</blockquote>`;
+  };
+
+  marked.setOptions({ renderer:r, gfm:true, breaks:false });
+}
+
+// ── RENDER SUB PANE ──
+function renderSub(sec) {
+  const d = NAV[sec]; if (!d) { document.getElementById('subPane').innerHTML=''; return; }
+  let h = `<div class="sub-section-title">${d.icon} ${d.label}</div>`;
+  d.groups.forEach(g => {
+    if (g.label) h += `<div class="sub-group-label">${g.label}</div>`;
+    g.items.forEach(item => {
+      const a = (sec===curSec && item.id===curPage);
+      h += `<button class="sub-item${a?' active':''}" onclick="loadPage('${sec}','${item.id}')">
+        <span class="dot"></span>${item.title}
+        ${item.badge?`<span class="badge">${item.badge}</span>`:''}
+      </button>`;
+    });
+  });
+  document.getElementById('subPane').innerHTML = h;
+}
+
+// ── RENDER CONTENT ──
+function renderContent(sec, pid) {
+  const key = `${sec}/${pid}`;
+  const p = PAGES[key] || defaultPage(sec, pid);
+
+  // update editor
+  const ta = document.getElementById('md-textarea');
+  ta.value = (p.md||'').trim();
+  document.getElementById('mdFileName').textContent = `${sec}/${pid}.md`;
+
+  const breadcrumb = `<div class="breadcrumb">
+    <a href="#">Docs</a><span class="sep">/</span>
+    <a href="#" onclick="nav(null,'${sec}','overview');return false;">${p.section}</a>
+    <span class="sep">/</span><span>${p.title}</span>
+  </div>`;
+
+  const bodyHtml = marked.parse(p.md||'');
+
+  let docNav = '<div class="doc-nav">';
+  if (p.prev) docNav += `<a class="doc-nav-btn prev" href="#"><div class="nav-dir">Previous</div><div class="nav-title">${p.prev.label}</div></a>`;
+  else docNav += '<div style="flex:1"></div>';
+  if (p.next) docNav += `<a class="doc-nav-btn next" href="#"><div class="nav-dir">Next</div><div class="nav-title">${p.next.label}</div></a>`;
+  docNav += '</div>';
+
+  const feedback = `<div class="feedback-strip">
+    <span>Was this page helpful?</span>
+    <button class="fb-btn" onclick="this.textContent='👍 Thanks!'">👍 Yes</button>
+    <button class="fb-btn" onclick="this.textContent='Thanks!'">👎 No</button>
+  </div>`;
+
+  const main = document.getElementById('contentMain');
+  main.innerHTML = `${breadcrumb}<span class="content-badge">${p.badge}</span>
+    <div class="md-body">
+      <h1>${p.title}</h1>
+      <p class="doc-lead">${p.lead}</p>
+      ${bodyHtml}
+    </div>${feedback}${docNav}`;
+  main.scrollTop = 0;
+
+  // TOC
+  const toc = document.getElementById('rightToc');
+  if (p.toc && p.toc.length) {
+    let th = `<div class="right-toc-label">On this page</div>`;
+    p.toc.forEach((t,i) => {
+      const id = t.toLowerCase().replace(/[^\w]+/g,'-');
+      th += `<a class="toc-item${i===0?' active':''}" href="#${id}" onclick="goToc('${id}',this);return false;">${t}</a>`;
+    });
+    toc.innerHTML = th;
+  } else { toc.innerHTML=''; }
+}
+
+function goToc(id, el) {
+  const target = document.getElementById(id);
+  if (target) target.scrollIntoView({ behavior:'smooth', block:'start' });
+  document.querySelectorAll('.toc-item').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ── NAV ──
+function nav(btn, sec, pid) {
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  curSec=sec; curPage=pid;
+  renderSub(sec); renderContent(sec,pid);
+}
+
+function loadPage(sec, pid) {
+  curSec=sec; curPage=pid;
+  renderSub(sec); renderContent(sec,pid);
+}
+
+// ── COPY CODE ──
+function cpCode(btn) {
+  const code = btn.closest('.code-block-wrap').querySelector('code').innerText;
+  navigator.clipboard.writeText(code).then(()=>{ btn.textContent='Copied!'; setTimeout(()=>btn.textContent='Copy',1800); });
+}
+
+// ── MD EDITOR ──
+function toggleMd() { document.getElementById('mdPanel').classList.toggle('open'); }
+
+function renderFromEditor() {
+  const md = document.getElementById('md-textarea').value;
+  const body = document.querySelector('.md-body');
+  if (!body) return;
+  const h1 = body.querySelector('h1');
+  const lead = body.querySelector('.doc-lead');
+  const rendered = marked.parse(md);
+  body.innerHTML = '';
+  if (h1) body.appendChild(h1);
+  if (lead) body.appendChild(lead);
+  const div = document.createElement('div'); div.innerHTML = rendered; body.appendChild(div);
+}
+
+// ── SEARCH ──
+const IDX = [
+  { title:'Roles & Permissions', section:'User management', icon:'🛡️', snippet:'<mark>Role</mark>-based access control — Admin, Editor, and Viewer roles for your team.', sec:'user-management', pid:'roles' },
+  { title:'Invite Users', section:'User management', icon:'📧', snippet:'Email invitations with a pre-selected role. Bulk CSV upload up to 200 users.', sec:'user-management', pid:'invite-users' },
+  { title:'SSO / SAML', section:'User management', icon:'🔐', snippet:'Connect Okta, Azure AD, or Google Workspace for single sign-on.', sec:'user-management', pid:'sso' },
+  { title:'Custom Roles', section:'User management', icon:'⚙️', snippet:'Build custom roles with granular permission sets. Available on Pro and Enterprise plans.', sec:'user-management', pid:'custom-roles' },
+  { title:'MFA Setup', section:'User management', icon:'🔒', snippet:'Require multi-factor authentication for all workspace members or specific roles.', sec:'user-management', pid:'mfa' },
+  { title:'Audit Logs', section:'User management', icon:'📋', snippet:'Full history of member actions, exportable as CSV or JSON from Settings.', sec:'user-management', pid:'audit-logs' },
+  { title:'Quickstart', section:'Getting started', icon:'🚀', snippet:'Create a workspace, invite your team, and set up your first workflow in 10 minutes.', sec:'getting-started', pid:'quickstart' },
+  { title:'API Overview', section:'Developer', icon:'🔧', snippet:'REST API for managing users, triggering workflows, and pulling reports.', sec:'api', pid:'overview' },
+  { title:'Webhooks', section:'Developer', icon:'🔗', snippet:'Subscribe to Lexel events and receive real-time HTTP POST payloads.', sec:'webhooks', pid:'overview' },
+  { title:'Slack Integration', section:'Integrations', icon:'💬', snippet:'Connect Lexel to Slack to receive notifications and trigger actions from messages.', sec:'integrations', pid:'slack' },
+  { title:'Dashboards', section:'Reports & Analytics', icon:'📊', snippet:'Build real-time dashboards with filters, chart types, and shareable links.', sec:'reports', pid:'dashboards' },
+  { title:'Billing & Plans', section:'Billing', icon:'💳', snippet:'Manage your subscription, view invoices, and change your plan at any time.', sec:'billing', pid:'overview' },
+];
+
+function openSearch() {
+  document.getElementById('searchOverlay').classList.add('open');
+  document.getElementById('search-input').value = '';
+  filterSearch('');
+  setTimeout(()=>document.getElementById('search-input').focus(), 40);
+}
+function closeSearch() { document.getElementById('searchOverlay').classList.remove('open'); }
+
+function filterSearch(q) {
+  const el = document.getElementById('searchResults');
+  const ql = q.toLowerCase().trim();
+  if (!ql) {
+    el.innerHTML = `<div class="search-group-label">Popular pages</div>` + IDX.slice(0,5).map(mkResult).join('');
+    return;
+  }
+  const m = IDX.filter(r => r.title.toLowerCase().includes(ql) || r.section.toLowerCase().includes(ql) || r.snippet.replace(/<[^>]+>/g,'').toLowerCase().includes(ql));
+  if (!m.length) { el.innerHTML=`<div class="search-empty"><div style="font-size:32px">🔍</div><p>No results for "<strong>${q}</strong>"</p></div>`; return; }
+  el.innerHTML = `<div class="search-group-label">${m.length} result${m.length!==1?'s':''}</div>` + m.map(mkResult).join('');
+}
+
+function mkResult(r) {
+  return `<div class="search-result" onclick="goSearch('${r.sec}','${r.pid}')">
+    <div class="search-result-icon">${r.icon}</div>
+    <div style="flex:1;min-width:0">
+      <div class="search-result-title">${r.title}</div>
+      <div class="search-result-crumb">${r.section}</div>
+      <div class="search-result-snippet">${r.snippet}</div>
+    </div>
+  </div>`;
+}
+
+function goSearch(sec, pid) {
+  closeSearch();
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  curSec=sec; curPage=pid;
+  renderSub(sec); renderContent(sec,pid);
+}
+
+// ── KEYBOARD ──
+document.addEventListener('keydown', e => {
+  if ((e.metaKey||e.ctrlKey) && e.key==='k') { e.preventDefault(); openSearch(); }
+  if (e.key==='Escape') { closeSearch(); document.getElementById('mdPanel').classList.remove('open'); }
+});
+
+// ── INIT ──
+setupMarked();
+renderSub('user-management');
+renderContent('user-management','roles');
+</script>
+</body>
+</html>
